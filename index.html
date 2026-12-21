@@ -1,1 +1,279 @@
 
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Photo Card Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5fb;color:#172033;font-family:Arial,"Noto Sans Bengali",sans-serif}
+header{background:linear-gradient(120deg,#102c65,#1769aa,#6b42a5);color:white;text-align:center;padding:30px 14px}
+header h1{font-size:27px;margin:0 0 10px}
+header p{margin:7px 0}
+.hero{max-width:850px;margin:auto}
+main{max-width:1050px;margin:auto;padding:18px}
+.section-title{font-size:21px;margin:22px 0 12px}
+.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.cat{background:white;border:1px solid #dce2ee;border-radius:12px;padding:13px 5px;text-align:center;cursor:pointer;font-size:13px;font-weight:bold}
+.cat.active{background:#1769aa;color:white;border-color:#1769aa}
+.count{font-size:11px;display:block;margin-top:5px;opacity:.8}
+.designs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.design{border:2px solid transparent;border-radius:10px;overflow:hidden;background:white;cursor:pointer;padding:0}
+.design.active{border-color:#1769aa}
+.thumb{height:105px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;color:white;font-weight:bold;font-size:14px;position:relative;overflow:hidden}
+.thumb small{display:block;font-size:10px;margin-top:6px}
+.design p{font-size:12px;margin:7px;text-align:center}
+.panel{background:white;padding:16px;border-radius:14px;margin-top:18px;border:1px solid #e0e5ef}
+label{display:block;font-size:14px;font-weight:bold;margin:12px 0 6px}
+input,textarea{width:100%;padding:12px;border:1px solid #ccd3df;border-radius:9px;font-size:15px}
+textarea{min-height:75px;resize:vertical}
+button{border:0;border-radius:9px;background:#1769aa;color:white;padding:12px 17px;font-size:14px;font-weight:bold;cursor:pointer;margin-top:12px}
+button:active{opacity:.8}
+.secondary{background:#633da2}
+#preview{width:100%;max-width:480px;margin:15px auto;display:block;border-radius:12px;box-shadow:0 5px 20px #0002}
+.preview-wrap{text-align:center}
+.note{font-size:12px;color:#667085;line-height:1.6}
+footer{background:#10213e;color:white;text-align:center;padding:25px 12px;margin-top:30px;line-height:1.9}
+footer a{color:#8bc7ff;text-decoration:none}
+footer .fb{font-size:22px}
+@media(min-width:650px){
+.categories{grid-template-columns:repeat(4,1fr)}
+.designs{grid-template-columns:repeat(5,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="hero">
+<h1>🎨 AI PHOTO CARD STUDIO</h1>
+<p>আপনার পছন্দের ডিজাইন এখান থেকে শুরু করুন</p>
+<p>Create beautiful photo cards and posters with your own photos!</p>
+</div>
+</header>
+
+<main>
+<h2 class="section-title">🌟 ডিজাইন ক্যাটাগরি নির্বাচন করুন</h2>
+<div class="categories" id="categories"></div>
+
+<h2 class="section-title">🖼️ আপনার পছন্দের ডিজাইন</h2>
+<p class="note">প্রতিটি ক্যাটাগরিতে ৫০টি ডিজাইন ভ্যারিয়েশন থেকে বেছে নিন।</p>
+<div class="designs" id="designs"></div>
+
+<div class="panel">
+<h2>✍️ নিজের কার্ড তৈরি করুন</h2>
+
+<label for="photo">আপনার ছবি আপলোড করুন</label>
+<input type="file" id="photo" accept="image/*">
+
+<label for="heading">কার্ডের প্রধান লেখা</label>
+<input id="heading" value="Good Morning">
+
+<label for="message">আপনার শুভেচ্ছা বার্তা</label>
+<textarea id="message">আপনার প্রতিটি দিন সুন্দর ও আনন্দময় হোক।</textarea>
+
+<label for="person">আপনার নাম</label>
+<input id="person" placeholder="এখানে আপনার নাম লিখুন">
+
+<button onclick="updatePreview()">কার্ড আপডেট করুন</button>
+<button class="secondary" onclick="downloadCard()">ডাউনলোড করুন PNG</button>
+<p class="note">ছবি নির্বাচন ও লেখা পরিবর্তন করার পর আপডেট চাপুন। তারপর ডাউনলোড করুন।</p>
+</div>
+
+<div class="panel preview-wrap">
+<h2>আপনার কার্ডের প্রিভিউ</h2>
+<canvas id="preview" width="1080" height="1350"></canvas>
+</div>
+</main>
+
+<footer>
+<strong>Founder: Usman Ali</strong><br>
+Email: <a href="mailto:banduusman@gmail.com">banduusman@gmail.com</a><br>
+<a class="fb" href="https://www.facebook.com/share/1EKPXQk6Uw/" target="_blank" rel="noopener">ⓕ Facebook</a>
+<br><small>© 2026 AI Photo Card Studio</small>
+</footer>
+
+<script>
+const categories=[
+{name:"Good Morning",icon:"🌅",message:"আপনার প্রতিটি দিন সুন্দর ও আনন্দময় হোক।"},
+{name:"Good Night",icon:"🌙",message:"শুভ রাত্রি। সুন্দর স্বপ্ন দেখুন।"},
+{name:"Welcome",icon:"🌸",message:"আপনাকে জানাই আন্তরিক স্বাগতম।"},
+{name:"Have a Nice Day",icon:"☀️",message:"আপনার দিনটি ভালো কাটুক।"},
+{name:"Ramadan Kareem",icon:"🌙",message:"পবিত্র রমজান মাসের শুভেচ্ছা।"},
+{name:"Eid-ul-Fitr",icon:"🕌",message:"ঈদ মোবারক। আনন্দে কাটুক প্রতিটি মুহূর্ত।"},
+{name:"Eid-ul-Adha",icon:"🕌",message:"পবিত্র ঈদুল আযহার শুভেচ্ছা।"},
+{name:"শুভ নববর্ষ",icon:"🎉",message:"নতুন বছর সবার জীবনে আনন্দ বয়ে আনুক।"},
+{name:"জন্মদিন",icon:"🎂",message:"জন্মদিনের অনেক অনেক শুভেচ্ছা।"},
+{name:"বিবাহবার্ষিকী",icon:"💐",message:"ভালোবাসা ও সুখে ভরে উঠুক জীবন।"},
+{name:"জাতীয় দিবস",icon:"🇧🇩",message:"সকলকে জানাই আন্তরিক শুভেচ্ছা।"},
+{name:"বিশেষ শুভেচ্ছা",icon:"💝",message:"আপনার জন্য রইল অনেক শুভকামনা।"}
+];
+
+const palettes=[
+["#063970","#1e81b0"],["#512b81","#dd5e89"],
+["#087f5b","#63c29a"],["#a83232","#e8a44b"],
+["#172554","#6477d5"],["#8b4513","#e7a85b"],
+["#34495e","#16a085"],["#7c2d12","#f97316"],
+["#4a1942","#b85c9e"],["#075985","#38bdf8"]
+];
+
+let categoryIndex=0;
+let designIndex=0;
+let uploadedImage=null;
+
+const categoriesBox=document.getElementById("categories");
+const designsBox=document.getElementById("designs");
+
+function showCategories(){
+categoriesBox.innerHTML="";
+categories.forEach((cat,i)=>{
+const el=document.createElement("button");
+el.className="cat"+(i===categoryIndex?" active":"");
+el.innerHTML=cat.icon+" "+cat.name+
+'<span class="count">৫০টি ডিজাইন</span>';
+el.onclick=()=>selectCategory(i);
+categoriesBox.appendChild(el);
+});
+}
+
+function selectCategory(i){
+categoryIndex=i;
+designIndex=0;
+document.getElementById("heading").value=categories[i].name;
+document.getElementById("message").value=categories[i].message;
+showCategories();
+showDesigns();
+updatePreview();
+}
+
+function showDesigns(){
+designsBox.innerHTML="";
+for(let i=0;i<50;i++){
+const colors=palettes[(i+categoryIndex)%palettes.length];
+const card=document.createElement("button");
+card.className="design"+(i===designIndex?" active":"");
+const title=categories[categoryIndex].name;
+card.innerHTML='<div class="thumb" style="background:linear-gradient(135deg,'+
+colors[0]+','+colors[1]+')"><div>'+
+categories[categoryIndex].icon+
+'<div>'+title+'</div><small>DESIGN '+(i+1)+'</small></div></div>'+
+'<p>ডিজাইন '+(i+1)+'</p>';
+card.onclick=()=>{
+designIndex=i;
+showDesigns();
+updatePreview();
+};
+designsBox.appendChild(card);
+}
+}
+
+document.getElementById("photo").addEventListener("change",function(e){
+const file=e.target.files[0];
+if(!file)return;
+const reader=new FileReader();
+reader.onload=function(event){
+const img=new Image();
+img.onload=function(){
+uploadedImage=img;
+updatePreview();
+};
+img.src=event.target.result;
+};
+reader.readAsDataURL(file);
+});
+
+function roundedRect(ctx,x,y,w,h,r){
+ctx.beginPath();
+ctx.roundRect(x,y,w,h,r);
+ctx.fill();
+}
+
+function updatePreview(){
+const canvas=document.getElementById("preview");
+const ctx=canvas.getContext("2d");
+const colors=palettes[(designIndex+categoryIndex)%palettes.length];
+const heading=document.getElementById("heading").value;
+const message=document.getElementById("message").value;
+const person=document.getElementById("person").value;
+
+const gradient=ctx.createLinearGradient(0,0,1080,1350);
+gradient.addColorStop(0,colors[0]);
+gradient.addColorStop(1,colors[1]);
+ctx.fillStyle=gradient;
+ctx.fillRect(0,0,1080,1350);
+
+ctx.strokeStyle="rgba(255,255,255,.65)";
+ctx.lineWidth=8;
+ctx.strokeRect(35,35,1010,1280);
+ctx.strokeRect(55,55,970,1270);
+
+ctx.fillStyle="rgba(255,255,255,.12)";
+for(let i=0;i<12;i++){
+ctx.beginPath();
+ctx.arc(90+i*90,160+(i%3)*35,18+i%3*10,0,Math.PI*2);
+ctx.fill();
+}
+
+ctx.textAlign="center";
+ctx.fillStyle="#fff";
+ctx.font="bold 68px Arial";
+ctx.fillText(heading.substring(0,28),540,220);
+
+if(uploadedImage){
+const maxW=650,maxH=650;
+const ratio=Math.min(maxW/uploadedImage.width,maxH/uploadedImage.height);
+const w=uploadedImage.width*ratio;
+const h=uploadedImage.height*ratio;
+ctx.save();
+ctx.beginPath();
+ctx.roundRect((1080-w)/2,300,w,h,35);
+ctx.clip();
+ctx.drawImage(uploadedImage,(1080-w)/2,300,w,h);
+ctx.restore();
+}else{
+ctx.fillStyle="rgba(255,255,255,.17)";
+roundedRect(ctx,220,310,640,520,35);
+ctx.fillStyle="#fff";
+ctx.font="100px Arial";
+ctx.fillText("📷",540,570);
+ctx.font="30px Arial";
+ctx.fillText("আপনার ছবি এখানে যোগ করুন",540,680);
+}
+
+ctx.fillStyle="#fff";
+ctx.font="bold 43px Arial";
+const words=message.split(/\s+/);
+let line="",y=950;
+for(const word of words){
+const test=line+word+" ";
+if(ctx.measureText(test).width>850){
+ctx.fillText(line,540,y);
+line=word+" ";
+y+=60;
+}else line=test;
+}
+if(line)ctx.fillText(line,540,y);
+
+ctx.font="bold 48px Arial";
+ctx.fillText(person,540,1160);
+ctx.font="25px Arial";
+ctx.fillText("AI PHOTO CARD STUDIO",540,1240);
+}
+
+function downloadCard(){
+updatePreview();
+const canvas=document.getElementById("preview");
+const link=document.createElement("a");
+link.download="AI-Photo-Card.png";
+link.href=canvas.toDataURL("image/png");
+link.click();
+}
+
+showCategories();
+showDesigns();
+updatePreview();
+</script>
+</body>
+</html>
